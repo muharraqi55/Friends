@@ -1,0 +1,1382 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مكتبة الملفات المشتركة | Shared Files Library</title>
+    <!-- خط Cairo الفاخر -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+    <!-- مكتبة الأيقونات المتطورة -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- مكتبة التأثيرات الحركية -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(-45deg, #0a0b10, #1a1c29, #0f111a, #151824);
+            --card-bg: rgba(18, 20, 32, 0.75);
+            --text-main: #ffffff;
+            --text-sub: #b2bec3;
+            --card-item-bg: rgba(255, 255, 255, 0.02);
+            --card-item-hover: rgba(255, 255, 255, 0.06);
+            --border-color: rgba(255, 255, 255, 0.05);
+            --search-bg: rgba(255, 255, 255, 0.03);
+
+            --neon-purple: #6c5ce7;
+            --neon-cyan: #00cec9;
+            --neon-pink: #e84393;
+            --base-font-size: 16px;
+        }
+
+        [data-theme="light"] {
+            --bg-gradient: linear-gradient(-45deg, #f5f6fa, #e6e9f0, #eef1f6, #f1f2f6);
+            --card-bg: rgba(255, 255, 255, 0.9);
+            --text-main: #2d3436;
+            --text-sub: #636e72;
+            --card-item-bg: #ffffff;
+            --card-item-hover: #f1f2f6;
+            --border-color: rgba(0, 0, 0, 0.05);
+            --search-bg: rgba(0, 0, 0, 0.02);
+            --neon-purple: #5f27cd;
+        }
+
+        html {
+            font-size: var(--base-font-size);
+            transition: font-size 0.2s ease;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: var(--bg-gradient);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            margin: 0;
+            padding: 40px 20px;
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: background 0.5s ease, color 0.5s ease;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* شريط التحكم المتطور */
+        .accessibility-bar {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            display: flex;
+            gap: 10px;
+            z-index: 100;
+            flex-wrap: wrap;
+        }
+
+        html[dir="ltr"] .accessibility-bar {
+            left: auto;
+            right: 20px;
+        }
+
+        .acc-btn {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            height: 45px;
+            padding: 0 15px;
+            border-radius: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            font-family: 'Cairo', sans-serif;
+            font-weight: bold;
+        }
+
+        .acc-btn:hover {
+            transform: translateY(-2px);
+            border-color: var(--neon-cyan);
+            color: var(--neon-cyan);
+        }
+
+        .acc-btn.active {
+            border-color: var(--neon-pink);
+            color: var(--neon-pink);
+            box-shadow: 0 0 15px rgba(232, 67, 147, 0.3);
+        }
+
+        .main-container {
+            width: 100%;
+            max-width: 750px;
+            background: var(--card-bg);
+            padding: 40px;
+            border-radius: 30px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15), 0 0 40px rgba(108, 92, 231, 0.05);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border-color);
+            box-sizing: border-box;
+            transition: background 0.5s ease, border 0.5s ease;
+        }
+
+        h1 {
+            text-align: center;
+            font-weight: 900;
+            font-size: 2.6rem;
+            margin: 0 0 10px 0;
+            background: linear-gradient(45deg, var(--neon-cyan), var(--neon-purple), var(--neon-pink));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: var(--text-sub);
+            margin-bottom: 20px;
+            font-size: 1.1rem;
+        }
+
+        .file-counter {
+            text-align: center;
+            background: rgba(108, 92, 231, 0.1);
+            border: 1px solid rgba(108, 92, 231, 0.2);
+            padding: 6px 16px;
+            border-radius: 50px;
+            width: fit-content;
+            margin: 0 auto 30px auto;
+            font-size: 0.9rem;
+            color: var(--neon-cyan);
+            font-weight: bold;
+        }
+
+        /* تنسيق رسالة برنامج داونلودر المضافة */
+        .downloader-alert {
+            text-align: center;
+            background: rgba(232, 67, 147, 0.1);
+            border: 1px solid rgba(232, 67, 147, 0.25);
+            padding: 12px 20px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            font-size: 1.05rem;
+            color: var(--text-main);
+            font-weight: bold;
+        }
+
+        .downloader-alert span {
+            color: var(--neon-pink);
+            font-size: 1.2rem;
+            letter-spacing: 1px;
+            background: rgba(232, 67, 147, 0.15);
+            padding: 2px 10px;
+            border-radius: 8px;
+            margin: 0 4px;
+            display: inline-block;
+        }
+
+        /* ===== تنسيق صورة الكيو ار كود ===== */
+        .qr-code-wrapper {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0 auto 30px auto;
+            padding: 12px;
+            background: #ffffff; /* خلفية بيضاء لضمان قراءة الكيو ار كود بالكاميرا */
+            border-radius: 20px;
+            width: fit-content;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2), 0 0 20px rgba(108, 92, 231, 0.2);
+            border: 2px solid var(--border-color);
+            transition: all 0.4s ease;
+        }
+
+        .qr-code-wrapper:hover {
+            transform: scale(1.05) translateY(-3px);
+            box-shadow: 0 15px 35px rgba(0, 206, 201, 0.3), 0 0 30px rgba(232, 67, 147, 0.3);
+            border-color: var(--neon-cyan);
+        }
+
+        .qr-code-wrapper img {
+            width: 150px; /* يمكنك تغيير الحجم حسب رغبتك */
+            height: 150px;
+            display: block;
+            border-radius: 12px;
+            object-fit: cover;
+        }
+
+        /* في الوضع الليلي والزجاجي نضمن بقاء الخلفية بيضاء للكيو ار كود */
+        [data-theme="dark"] .qr-code-wrapper,
+        [data-glass="true"] .qr-code-wrapper {
+            background: #ffffff;
+        }
+        /* ==================================== */
+
+        .search-box {
+            position: relative;
+            margin-bottom: 35px;
+        }
+
+        #search {
+            width: 100%;
+            padding: 18px 25px 18px 60px;
+            background: var(--search-bg);
+            border: 2px solid var(--border-color);
+            border-radius: 20px;
+            box-sizing: border-box;
+            font-size: 1rem;
+            color: var(--text-main);
+            transition: all 0.4s ease;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        html[dir="ltr"] #search {
+            padding: 18px 60px 18px 25px;
+        }
+
+        #search:focus {
+            outline: none;
+            border-color: var(--neon-cyan);
+            box-shadow: 0 0 25px rgba(0, 206, 201, 0.2);
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 25px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--neon-cyan);
+            font-size: 1.3rem;
+        }
+
+        html[dir="ltr"] .search-box i {
+            left: auto;
+            right: 25px;
+        }
+
+        #files-list {
+            display: grid;
+            gap: 20px;
+        }
+
+        .file-card {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--card-item-bg);
+            padding: 22px 28px;
+            border-radius: 20px;
+            border: 1px solid var(--border-color);
+            transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+            position: relative;
+        }
+
+        .file-card::before {
+            content: '';
+            position: absolute;
+            right: 0;
+            top: 0;
+            height: 100%;
+            width: 4px;
+            background: var(--neon-purple);
+            transition: all 0.3s;
+            border-radius: 0 20px 20px 0;
+        }
+
+        html[dir="ltr"] .file-card::before {
+            right: auto;
+            left: 0;
+            border-radius: 20px 0 0 20px;
+        }
+
+        .file-card:hover {
+            transform: translateX(-5px) translateY(-2px);
+            background: var(--card-item-hover);
+            box-shadow: 0 10px 30px rgba(108, 92, 231, 0.1);
+        }
+
+        html[dir="ltr"] .file-card:hover {
+            transform: translateX(5px) translateY(-2px);
+        }
+
+        .file-card:hover::before {
+            width: 6px;
+            background: linear-gradient(to bottom, var(--neon-cyan), var(--neon-purple));
+        }
+
+        .file-details {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex: 1;
+        }
+
+        .file-icon-wrapper {
+            font-size: 2.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .pdf-icon { color: #ff7675; }
+        .zip-icon { color: #ffeaa7; }
+        .image-icon { color: #55efc4; }
+        .video-icon { color: #74b9ff; }
+        .app-icon { color: #a29bfe; }
+
+        .file-title {
+            font-weight: 700;
+            font-size: 1.15rem;
+            color: var(--text-main);
+        }
+
+        .actions-wrapper {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-download {
+            background: linear-gradient(45deg, var(--neon-purple), #5f27cd);
+            color: white;
+            text-decoration: none;
+            padding: 12px 22px;
+            border-radius: 14px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-download:hover {
+            background: linear-gradient(45deg, var(--neon-cyan), #00a8ff);
+            color: #000;
+        }
+
+        .btn-copy {
+            background: var(--search-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 12px;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 45px;
+            height: 45px;
+            box-sizing: border-box;
+        }
+
+        .btn-copy:hover {
+            background: var(--neon-pink);
+            border-color: var(--neon-pink);
+            color: white;
+        }
+
+        /* ===== التبويبات: ميديا / برامج ===== */
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+            padding: 6px;
+            background: var(--search-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 14px 10px;
+            background: transparent;
+            border: none;
+            border-radius: 15px;
+            color: var(--text-sub);
+            font-family: 'Cairo', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn:hover { color: var(--text-main); }
+
+        .tab-btn.active {
+            background: linear-gradient(45deg, var(--neon-purple), #5f27cd);
+            color: #fff;
+            box-shadow: 0 6px 18px rgba(108, 92, 231, 0.35);
+        }
+
+        .tab-count {
+            min-width: 24px;
+            padding: 1px 8px;
+            border-radius: 50px;
+            background: rgba(255, 255, 255, 0.12);
+            font-size: 0.85rem;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn.active .tab-count { background: rgba(255, 255, 255, 0.25); }
+
+        /* تنبيه: توجد نتائج في التبويب الآخر */
+        .tab-btn.has-results:not(.active) .tab-count {
+            background: var(--neon-pink);
+            color: #fff;
+            animation: tabPulse 1.2s ease infinite;
+        }
+
+        @keyframes tabPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.18); }
+        }
+
+        .other-hint {
+            margin-top: 15px;
+            padding: 8px 18px;
+            background: rgba(0, 206, 201, 0.12);
+            border: 1px solid rgba(0, 206, 201, 0.35);
+            border-radius: 50px;
+            color: var(--neon-cyan);
+            font-family: 'Cairo', sans-serif;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+
+        .other-hint:hover { background: var(--neon-cyan); color: #000; }
+
+        [data-glass="true"] .tabs {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        [data-glass="true"][data-theme="light"] .tabs {
+            background: rgba(255, 255, 255, 0.35);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+
+        @media (max-width: 600px) {
+            .tab-btn { font-size: 1rem; padding: 12px 6px; gap: 6px; }
+        }
+
+        .toast-notification {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--neon-pink);
+            color: white;
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-weight: bold;
+            box-shadow: 0 10px 25px rgba(232, 67, 147, 0.4);
+            z-index: 1000;
+        }
+
+        .footer-credits {
+            margin-top: 30px;
+            text-align: center;
+            font-size: 0.95rem;
+            color: var(--text-sub);
+            font-weight: 600;
+        }
+
+        .footer-credits span {
+            color: var(--neon-pink);
+            font-weight: bold;
+        }
+
+        .status-msg {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-sub);
+            font-size: 1.2rem;
+        }
+
+        @media (max-width: 600px) {
+            body { padding: 90px 10px 20px 10px; }
+            .accessibility-bar { top: 10px; left: 10px; gap: 6px; }
+            html[dir="ltr"] .accessibility-bar { right: 10px; }
+            .acc-btn { height: 38px; padding: 0 10px; font-size: 0.95rem; }
+            .main-container { padding: 25px 20px; border-radius: 20px; }
+            h1 { font-size: 2rem; }
+            .file-card { flex-direction: column; align-items: stretch; gap: 20px; text-align: center; padding: 20px; }
+            .file-details { flex-direction: column; gap: 10px; }
+            .actions-wrapper { width: 100%; gap: 10px; }
+            .btn-download { flex: 1; justify-content: center; }
+            .btn-copy { width: 50px; height: 48px; }
+            .qr-code-wrapper img { width: 120px; height: 120px; }
+        }
+
+        /* ============================================ */
+        /* ======== GLASSMORPHISM MODE STYLES ======== */
+        /* ============================================ */
+
+        [data-glass="true"] body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            background-attachment: fixed;
+        }
+
+        [data-glass="true"][data-theme="light"] body {
+            background: linear-gradient(135deg, #e0e5ec 0%, #c9d6ff 50%, #e2e2e2 100%);
+            background-attachment: fixed;
+        }
+
+        [data-glass="true"] .main-container {
+            background: rgba(255, 255, 255, 0.07);
+            backdrop-filter: blur(30px) saturate(180%);
+            -webkit-backdrop-filter: blur(30px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            box-shadow: 
+                0 8px 32px rgba(0, 0, 0, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        }
+
+        [data-glass="true"][data-theme="light"] .main-container {
+            background: rgba(255, 255, 255, 0.25);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            box-shadow: 
+                0 8px 32px rgba(0, 0, 0, 0.1),
+                inset 0 1px 0 rgba(255, 255, 255, 0.6);
+        }
+
+        [data-glass="true"] .file-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(15px) saturate(150%);
+            -webkit-backdrop-filter: blur(15px) saturate(150%);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        [data-glass="true"][data-theme="light"] .file-card {
+            background: rgba(255, 255, 255, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        [data-glass="true"] .file-card:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(108, 92, 231, 0.4);
+            box-shadow: 
+                0 8px 32px rgba(108, 92, 231, 0.15),
+                0 0 20px rgba(0, 206, 201, 0.1);
+            transform: translateX(-5px) translateY(-3px) scale(1.01);
+        }
+
+        [data-glass="true"][data-theme="light"] .file-card:hover {
+            background: rgba(255, 255, 255, 0.6);
+            border-color: rgba(108, 92, 231, 0.3);
+            box-shadow: 
+                0 8px 32px rgba(108, 92, 231, 0.1),
+                0 0 20px rgba(0, 206, 201, 0.05);
+        }
+
+        [data-glass="true"] .file-card::before {
+            background: linear-gradient(to bottom, 
+                rgba(0, 206, 201, 0.8), 
+                rgba(108, 92, 231, 0.8));
+            box-shadow: 0 0 10px rgba(0, 206, 201, 0.5);
+        }
+
+        [data-glass="true"] .file-card:hover::before {
+            width: 6px;
+            box-shadow: 0 0 20px rgba(108, 92, 231, 0.8);
+        }
+
+        [data-glass="true"] .acc-btn {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        [data-glass="true"][data-theme="light"] .acc-btn {
+            background: rgba(255, 255, 255, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+        }
+
+        [data-glass="true"] .acc-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--neon-cyan);
+            box-shadow: 0 0 20px rgba(0, 206, 201, 0.2);
+        }
+
+        [data-glass="true"] .acc-btn.active {
+            background: rgba(232, 67, 147, 0.15);
+            border-color: var(--neon-pink);
+            box-shadow: 0 0 20px rgba(232, 67, 147, 0.3);
+        }
+
+        [data-glass="true"] #search {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        [data-glass="true"][data-theme="light"] #search {
+            background: rgba(255, 255, 255, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+
+        [data-glass="true"] #search:focus {
+            border-color: var(--neon-cyan);
+            box-shadow: 
+                0 0 25px rgba(0, 206, 201, 0.2),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        }
+
+        [data-glass="true"] .btn-copy {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        [data-glass="true"][data-theme="light"] .btn-copy {
+            background: rgba(255, 255, 255, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+        }
+
+        [data-glass="true"] .btn-copy:hover {
+            background: var(--neon-pink);
+            box-shadow: 0 0 20px rgba(232, 67, 147, 0.4);
+        }
+
+        [data-glass="true"] .downloader-alert {
+            background: rgba(232, 67, 147, 0.08);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(232, 67, 147, 0.2);
+        }
+
+        [data-glass="true"] .file-counter {
+            background: rgba(108, 92, 231, 0.08);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(108, 92, 231, 0.15);
+        }
+
+        [data-glass="true"] .footer-credits {
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        [data-glass="true"][data-theme="light"] .footer-credits {
+            text-shadow: none;
+        }
+
+        /* تأثير الإضاءة المتحركة في الخلفية */
+        [data-glass="true"] body::before {
+            content: '';
+            position: fixed;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(108, 92, 231, 0.08) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(0, 206, 201, 0.08) 0%, transparent 50%),
+                radial-gradient(circle at 50% 50%, rgba(232, 67, 147, 0.05) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: -1;
+            animation: glassGlow 20s ease-in-out infinite;
+        }
+
+        @keyframes glassGlow {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(2%, 2%) scale(1.02); }
+            66% { transform: translate(-1%, 1%) scale(0.98); }
+        }
+
+        /* ============================================================ */
+        /* ============ زر الاشتراك العائم + النافذة المنبثقة ========== */
+        /* ============================================================ */
+
+        .subscribe-widget {
+            position: fixed;
+            right: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 999;
+        }
+
+        /* الزر */
+        .subscribe-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            width: 78px;
+            padding: 14px 6px;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 22px;
+            background: linear-gradient(135deg, var(--neon-purple), var(--neon-pink));
+            color: #fff;
+            font-family: 'Cairo', sans-serif;
+            font-weight: 900;
+            font-size: 0.95rem;
+            line-height: 1.2;
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(232, 67, 147, 0.35);
+            transition: transform 0.3s ease, filter 0.3s ease, background 0.3s ease;
+            animation: subPulse 2.6s ease-in-out infinite;
+        }
+
+        .subscribe-btn i {
+            font-size: 1.35rem;
+        }
+
+        .subscribe-btn:hover {
+            transform: scale(1.07);
+            filter: brightness(1.12);
+        }
+
+        .subscribe-btn.active {
+            animation: none;
+            background: linear-gradient(135deg, var(--neon-cyan), var(--neon-purple));
+            box-shadow: 0 0 25px rgba(0, 206, 201, 0.5);
+        }
+
+        @keyframes subPulse {
+            0%, 100% { box-shadow: 0 10px 25px rgba(232, 67, 147, 0.35), 0 0 0 0 rgba(232, 67, 147, 0.45); }
+            50%      { box-shadow: 0 10px 25px rgba(232, 67, 147, 0.35), 0 0 0 15px rgba(232, 67, 147, 0); }
+        }
+
+        /* النافذة المنبثقة */
+        .subscribe-panel {
+            position: absolute;
+            top: 50%;
+            right: calc(100% + 14px);
+            transform: translateY(-50%) scale(0.85);
+            transform-origin: right center;
+            width: 290px;
+            max-width: calc(100vw - 130px);
+            box-sizing: border-box;
+            padding: 22px 20px;
+            background: var(--card-bg);
+            backdrop-filter: blur(25px) saturate(180%);
+            -webkit-backdrop-filter: blur(25px) saturate(180%);
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35), 0 0 30px rgba(108, 92, 231, 0.18);
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.165, 0.84, 0.44, 1), visibility 0.35s;
+            text-align: center;
+            direction: rtl;
+        }
+
+        .subscribe-panel.open {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+            transform: translateY(-50%) scale(1);
+        }
+
+        .sub-logo {
+            width: 58px;
+            height: 58px;
+            margin: 0 auto 12px auto;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+            color: #fff;
+            background: linear-gradient(135deg, var(--neon-cyan), var(--neon-purple));
+            box-shadow: 0 8px 20px rgba(108, 92, 231, 0.4);
+        }
+
+        .subscribe-panel h3 {
+            margin: 0 0 6px 0;
+            font-size: 1.25rem;
+            font-weight: 900;
+            color: var(--text-main);
+            background: linear-gradient(45deg, var(--neon-cyan), var(--neon-pink));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subscribe-panel .sub-desc {
+            margin: 0 0 16px 0;
+            font-size: 0.85rem;
+            color: var(--text-sub);
+            font-weight: 600;
+        }
+
+        .sub-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 14px;
+            margin-bottom: 10px;
+            border-radius: 15px;
+            background: var(--search-bg);
+            border: 1px solid var(--border-color);
+            text-decoration: none;
+            color: var(--text-main);
+            font-weight: 700;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+        }
+
+        .sub-row:last-child { margin-bottom: 0; }
+
+        .sub-row i {
+            color: var(--neon-cyan);
+            font-size: 1.05rem;
+            width: 20px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .sub-row.map-row i { color: var(--neon-pink); }
+
+        .sub-row span { flex: 1; text-align: start; }
+
+        .sub-row b.num {
+            color: var(--neon-cyan);
+            letter-spacing: 1px;
+            font-weight: 900;
+        }
+
+        .sub-row:hover {
+            background: var(--card-item-hover);
+            border-color: var(--neon-cyan);
+            transform: translateX(-5px);
+            box-shadow: 0 6px 18px rgba(0, 206, 201, 0.15);
+        }
+
+        .sub-row.map-row:hover {
+            border-color: var(--neon-pink);
+            box-shadow: 0 6px 18px rgba(232, 67, 147, 0.15);
+        }
+
+        /* دعم الوضع الزجاجي للزر والنافذة */
+        [data-glass="true"] .subscribe-panel {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }
+
+        [data-glass="true"][data-theme="light"] .subscribe-panel {
+            background: rgba(255, 255, 255, 0.45);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+        }
+
+        [data-glass="true"] .sub-row {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        [data-glass="true"][data-theme="light"] .sub-row {
+            background: rgba(255, 255, 255, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+
+        /* الجوال */
+        @media (max-width: 600px) {
+            .subscribe-widget {
+                top: auto;
+                bottom: 18px;
+                right: 12px;
+                transform: none;
+            }
+            .subscribe-btn {
+                width: 66px;
+                padding: 11px 5px;
+                font-size: 0.78rem;
+                border-radius: 18px;
+                gap: 4px;
+            }
+            .subscribe-btn i { font-size: 1.15rem; }
+            .subscribe-panel {
+                top: auto;
+                bottom: 0;
+                right: calc(100% + 10px);
+                width: min(268px, calc(100vw - 110px));
+                padding: 18px 15px;
+                transform: translateY(12px) scale(0.9);
+                transform-origin: right bottom;
+            }
+            .subscribe-panel.open {
+                transform: translateY(0) scale(1);
+            }
+            .subscribe-panel h3 { font-size: 1.1rem; }
+            .sub-row { font-size: 0.85rem; padding: 10px 12px; }
+        }
+    </style>
+<base target="_blank">
+</head>
+<body>
+
+<div class="accessibility-bar animate__animated animate__fadeIn">
+    <button class="acc-btn" id="lang-toggle" title="Switch Language / تبديل اللغة">EN</button>
+    <button class="acc-btn" id="theme-toggle" title="تبديل الوضع الليلي/النهاري">
+        <i class="fas fa-moon" id="theme-icon"></i>
+    </button>
+    <button class="acc-btn" id="glass-toggle" title="تبديل وضع الزجاج / Toggle Glassmorphism">
+        <i class="fas fa-gem" id="glass-icon"></i>
+    </button>
+    <button class="acc-btn" onclick="changeFontSize(1)" title="تكبير الخط">
+        <i class="fas fa-font"></i><i class="fas fa-plus" style="font-size: 10px; margin-right: 2px;"></i>
+    </button>
+    <button class="acc-btn" onclick="changeFontSize(-1)" title="تصغير الخط">
+        <i class="fas fa-font"></i><i class="fas fa-minus" style="font-size: 10px; margin-right: 2px;"></i>
+    </button>
+    <!-- ===== زر مشاركة الصفحة (تم نقله للأعلى) ===== -->
+    <button class="acc-btn" id="share-btn" onclick="sharePage()" title="مشاركة الرابط / Share Link">
+        <i class="fas fa-share-nodes"></i>
+    </button>
+</div>
+
+<!-- ===================== زر الاشتراك العائم ===================== -->
+<div class="subscribe-widget" id="subscribe-widget">
+
+    <button class="subscribe-btn" id="subscribe-btn" onclick="toggleSubscribe()" title="للاشتراك">
+        <i class="fas fa-satellite-dish"></i>
+        <span id="subscribe-btn-text">للاشتراك</span>
+    </button>
+
+    <div class="subscribe-panel" id="subscribe-panel">
+        <div class="sub-logo"><i class="fas fa-satellite-dish"></i></div>
+
+        <h3 id="sub-shop-name">قمر الفرات للستلايت</h3>
+        <p class="sub-desc" id="sub-desc">للاشتراك والاستفسار تواصل معنا</p>
+
+        <a class="sub-row" href="tel:35367524">
+            <i class="fas fa-phone-volume"></i>
+            <span id="sub-phone-label"></span>
+        </a>
+
+        <a class="sub-row map-row" href="https://maps.app.goo.gl/hgKr84zqGTtc979f8" target="_blank">
+            <i class="fas fa-map-location-dot"></i>
+            <span id="sub-map-label">موقع المحل على خرائط جوجل</span>
+        </a>
+    </div>
+
+</div>
+<!-- ============================================================= -->
+
+<div class="main-container animate__animated animate__fadeInUp">
+    <h1 id="main-title">مكتبة الملفات المشتركة</h1>
+    <p id="main-subtitle" class="subtitle">انقر للتحميل المباشر أو انسخ رابط الملف فوراً</p>
+
+    <div id="counter" class="file-counter">جاري فحص المستندات...</div>
+
+    <!-- رسالة داونلودر المضافة -->
+    <div id="downloader-msg" class="downloader-alert">
+        للتحميل من برنامج "Downloader" ادخل هذا الكود <span>9499350</span>
+    </div>
+
+    <!-- ===== صورة الكيو ار كود (في المنتصف لوحدها) ===== -->
+    <div class="qr-code-wrapper animate__animated animate__zoomIn">
+        <!-- تأكد أن اسم الصورة qrcode.png ومرفوعة بجانب هذا الملف -->
+        <img src="qrcode.png" alt="QR Code">
+    </div>
+    <!-- ============================================== -->
+
+    <div class="search-box">
+        <input type="text" id="search" placeholder="ابحث عن ملفك هنا...">
+        <i class="fas fa-search"></i>
+    </div>
+
+    <!-- ===== التبويبات ===== -->
+    <div class="tabs" role="tablist">
+        <button class="tab-btn" id="tab-media" role="tab" onclick="switchTab('media')">
+            <i class="fas fa-clapperboard"></i>
+            <span id="tab-media-label">ميديا</span>
+            <span class="tab-count" id="count-media">0</span>
+        </button>
+        <button class="tab-btn" id="tab-apps" role="tab" onclick="switchTab('apps')">
+            <i class="fas fa-laptop-code"></i>
+            <span id="tab-apps-label">برامج</span>
+            <span class="tab-count" id="count-apps">0</span>
+        </button>
+    </div>
+
+    <div id="files-list"></div>
+</div>
+
+<div id="footer-text" class="footer-credits animate__animated animate__fadeIn animate__delay-1s">
+    تم إنشاء هذا الموقع لـ <span>القروب الثلاثي</span> © 2026
+</div>
+
+<script>
+    let filesCloud = [];
+    let currentFontSize = 16;
+    let activeTab = 'media'; // دائماً يبدأ الموقع بتبويب ميديا
+    let searchTerm = '';
+
+    const translations = {
+        ar: {
+            title: "مكتبة الملفات المشتركة",
+            subtitle: "انقر للتحميل المباشر أو انسخ رابط الملف فوراً",
+            downloaderText: 'للتحميل من برنامج "Downloader" ادخل هذا الكود <span>9499350</span>',
+            searchPlaceholder: "ابحث عن ملفك هنا...",
+            counterText: "إجمالي الملفات المتوفرة: ",
+            loading: "جاري استدعاء مصفوفة البيانات...",
+            error: "فشل الاتصال بملف البيانات JSON. تأكد من وجوده ورفعه على GitHub!",
+            noFiles: "لم نجد أي ملف بهذا الاسم!",
+            download: "تحميل",
+            toastSuccess: "تم نسخ رابط التحميل المباشر!",
+            footer: "تم إنشاء هذا الموقع لـ <span>القروب الثلاثي</span> © 2026",
+            langBtn: "EN",
+            shareTooltip: "مشاركة الرابط",
+            tabMedia: "ميديا",
+            tabApps: "برامج",
+            emptyTab: "لا توجد ملفات في هذا القسم حالياً",
+            foundIn: "وجدنا {n} نتيجة في تبويب {tab} ← اضغط للعرض",
+            /* ===== نصوص زر الاشتراك ===== */
+            subBtn: "للاشتراك",
+            subBtnTitle: "للاشتراك - قمر الفرات للستلايت",
+            subShop: "قمر الفرات للستلايت",
+            subDesc: "للاشتراك والاستفسار تواصل معنا",
+            subPhone: "رقم التواصل: ",
+            subMap: "موقع المحل على خرائط جوجل"
+        },
+        en: {
+            title: "Shared Files Library",
+            subtitle: "Click for direct download or copy file link instantly",
+            downloaderText: 'To download from "Downloader" app enter this code <span>9499350</span>',
+            searchPlaceholder: "Search your file here...",
+            counterText: "Total available files: ",
+            loading: "Fetching files cloud data...",
+            error: "Failed to connect to JSON data. Make sure it is uploaded to GitHub!",
+            noFiles: "No files found with this name!",
+            download: "Download",
+            toastSuccess: "Direct download link copied successfully!",
+            footer: "This website was created for <span>The Trio Group</span> © 2026",
+            langBtn: "عربي",
+            shareTooltip: "Share Link",
+            tabMedia: "Media",
+            tabApps: "Apps",
+            emptyTab: "No files in this section yet",
+            foundIn: "Found {n} result(s) in {tab} tab → tap to view",
+            /* ===== نصوص زر الاشتراك ===== */
+            subBtn: "Subscribe",
+            subBtnTitle: "Subscribe - Qamar Al-Furat Satellite",
+            subShop: "قمر الفرات للستلايت",
+            subDesc: "Contact us to subscribe",
+            subPhone: "Contact: ",
+            subMap: "Shop location on Google Maps"
+        }
+    };
+
+    let currentLang = localStorage.getItem('lang') || 'ar';
+
+    function applyLanguage(lang) {
+        currentLang = lang;
+        localStorage.setItem('lang', lang);
+
+        const htmlTag = document.documentElement;
+        htmlTag.setAttribute('lang', lang);
+        htmlTag.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
+
+        document.getElementById('main-title').innerText = translations[lang].title;
+        document.getElementById('main-subtitle').innerText = translations[lang].subtitle;
+        document.getElementById('downloader-msg').innerHTML = translations[lang].downloaderText;
+        document.getElementById('search').placeholder = translations[lang].searchPlaceholder;
+        document.getElementById('footer-text').innerHTML = translations[lang].footer;
+        document.getElementById('lang-toggle').innerText = translations[lang].langBtn;
+        document.getElementById('tab-media-label').innerText = translations[lang].tabMedia;
+        document.getElementById('tab-apps-label').innerText = translations[lang].tabApps;
+
+        // تحديث التلميح الخاص بزر المشاركة
+        document.getElementById('share-btn').title = translations[lang].shareTooltip;
+
+        // ===== تحديث نصوص زر الاشتراك =====
+        document.getElementById('subscribe-btn-text').innerText = translations[lang].subBtn;
+        document.getElementById('subscribe-btn').title = translations[lang].subBtnTitle;
+        document.getElementById('sub-shop-name').innerText = translations[lang].subShop;
+        document.getElementById('sub-desc').innerText = translations[lang].subDesc;
+        document.getElementById('sub-map-label').innerText = translations[lang].subMap;
+        document.getElementById('sub-phone-label').innerHTML =
+            translations[lang].subPhone + '<b dir="ltr" class="num">35367524</b>';
+        // ==================================
+
+        if (filesCloud.length > 0) {
+            document.getElementById('counter').innerText = `${translations[lang].counterText}${filesCloud.length}`;
+            refresh();
+        } else {
+            document.getElementById('counter').innerText = translations[lang].loading;
+        }
+    }
+
+    document.getElementById('lang-toggle').addEventListener('click', () => {
+        const nextLang = currentLang === 'ar' ? 'en' : 'ar';
+        applyLanguage(nextLang);
+    });
+
+    function changeFontSize(action) {
+        currentFontSize += action;
+        if (currentFontSize < 13) currentFontSize = 13;
+        if (currentFontSize > 24) currentFontSize = 24;
+        document.documentElement.style.setProperty('--base-font-size', currentFontSize + 'px');
+    }
+
+    // ===== Theme Toggle =====
+    const themeToggleBtn = document.getElementById('theme-toggle');
+    const themeIcon = document.getElementById('theme-icon');
+    const savedTheme = localStorage.getItem('theme') || 'dark';
+    document.documentElement.setAttribute('data-theme', savedTheme);
+    updateThemeIcon(savedTheme);
+
+    themeToggleBtn.addEventListener('click', () => {
+        const currentTheme = document.documentElement.getAttribute('data-theme');
+        const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', newTheme);
+        localStorage.setItem('theme', newTheme);
+        updateThemeIcon(newTheme);
+    });
+
+    function updateThemeIcon(theme) {
+        themeIcon.className = theme === 'light' ? 'fas fa-sun' : 'fas fa-moon';
+    }
+
+    // ===== Glassmorphism Toggle =====
+    const glassToggleBtn = document.getElementById('glass-toggle');
+    const glassIcon = document.getElementById('glass-icon');
+    const savedGlass = localStorage.getItem('glass') || 'false';
+    document.documentElement.setAttribute('data-glass', savedGlass);
+    updateGlassState(savedGlass);
+
+    glassToggleBtn.addEventListener('click', () => {
+        const currentGlass = document.documentElement.getAttribute('data-glass');
+        const newGlass = currentGlass === 'true' ? 'false' : 'true';
+        document.documentElement.setAttribute('data-glass', newGlass);
+        localStorage.setItem('glass', newGlass);
+        updateGlassState(newGlass);
+    });
+
+    function updateGlassState(glass) {
+        if (glass === 'true') {
+            glassToggleBtn.classList.add('active');
+            glassIcon.className = 'fas fa-gem';
+            glassToggleBtn.title = currentLang === 'ar' ? 'إيقاف وضع الزجاج' : 'Disable Glassmorphism';
+        } else {
+            glassToggleBtn.classList.remove('active');
+            glassIcon.className = 'far fa-gem';
+            glassToggleBtn.title = currentLang === 'ar' ? 'تفعيل وضع الزجاج' : 'Enable Glassmorphism';
+        }
+    }
+
+    // ===== دالة مشاركة الصفحة =====
+    function sharePage() {
+        const shareData = {
+            title: translations[currentLang].title,
+            text: currentLang === 'ar' ? 'تصفح مكتبة الملفات المشتركة الآن! - القروب الثلاثي' : 'Check out the Shared Files Library now! - The Trio Group',
+            url: window.location.href
+        };
+
+        if (navigator.share) {
+            navigator.share(shareData)
+                .then(() => console.log('تمت المشاركة بنجاح'))
+                .catch((error) => console.log('تم إلغاء المشاركة أو حدث خطأ:', error));
+        } else {
+            const whatsappUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(shareData.text + ' ' + shareData.url)}`;
+            window.open(whatsappUrl, '_blank');
+        }
+    }
+
+    // ===== دالة فتح وإغلاق نافذة الاشتراك =====
+    function toggleSubscribe() {
+        const panel = document.getElementById('subscribe-panel');
+        const btn = document.getElementById('subscribe-btn');
+        const isOpen = panel.classList.toggle('open');
+        btn.classList.toggle('active', isOpen);
+    }
+
+    function closeSubscribe() {
+        document.getElementById('subscribe-panel').classList.remove('open');
+        document.getElementById('subscribe-btn').classList.remove('active');
+    }
+
+    // إغلاق النافذة عند النقر خارجها
+    document.addEventListener('click', (e) => {
+        const widget = document.getElementById('subscribe-widget');
+        if (!widget.contains(e.target)) closeSubscribe();
+    });
+
+    // إغلاق النافذة بزر Escape
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeSubscribe();
+    });
+
+    // فحص صيغ الملفات المحسن ليدعم الروابط الطويلة والمعقدة
+    function getFileStyles(url) {
+        const cleanUrl = url.split('?')[0].toLowerCase();
+        if (cleanUrl.includes('.pdf')) return { icon: 'fas fa-file-pdf', style: 'pdf-icon' };
+        if (cleanUrl.includes('.zip') || cleanUrl.includes('.rar')) return { icon: 'fas fa-file-archive', style: 'zip-icon' };
+        if (cleanUrl.includes('.jpg') || cleanUrl.includes('.png') || cleanUrl.includes('.jpeg')) return { icon: 'fas fa-file-image', style: 'image-icon' };
+        if (cleanUrl.includes('.mp4') || cleanUrl.includes('.mov') || cleanUrl.includes('.avi')) return { icon: 'fas fa-file-video', style: 'video-icon' };
+        if (cleanUrl.includes('.exe') || cleanUrl.includes('.dmg') || cleanUrl.includes('.app') || cleanUrl.includes('.apk')) return { icon: 'fas fa-laptop-code', style: 'app-icon' };
+        return { icon: 'fas fa-file-alt', style: 'app-icon' };
+    }
+
+    async function startApp() {
+        applyLanguage(currentLang);
+
+        try {
+            const res = await fetch('files.json?v=' + Date.now());
+            if (!res.ok) throw new Error();
+            filesCloud = await res.json();
+            document.getElementById('counter').innerText = `${translations[currentLang].counterText}${filesCloud.length}`;
+            refresh();
+        } catch (err) {
+            document.getElementById('files-list').innerHTML = `
+                <div class="status-msg" style="color: #ff7675;">
+                    <i class="fas fa-radiation animate__animated animate__flash animate__infinite"></i><br><br>
+                    ${translations[currentLang].error}
+                </div>`;
+        }
+    }
+
+    // ===== تحديد القسم يدوياً من ملف files.json =====
+    // أضف لكل ملف:  "category": "media"  (ميديا)  أو  "category": "apps"  (برامج)
+    // وإذا نسيت كتابته يذهب الملف إلى تبويب "برامج".
+    function getCategory(item) {
+        const c = String(item.category || '').trim().toLowerCase();
+        return (c === 'media' || c === 'ميديا') ? 'media' : 'apps';
+    }
+
+    function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    function switchTab(tab) {
+        activeTab = tab;
+        refresh();
+    }
+
+    // البحث يعمل على التبويبين معاً، ويعرض نتائج التبويب المفتوح
+    function refresh() {
+        const q = searchTerm.toLowerCase().trim();
+        const groups = { media: [], apps: [] };
+        const totals = { media: 0, apps: 0 };
+
+        filesCloud.forEach(f => {
+            const cat = getCategory(f);
+            totals[cat]++;
+            if (!q || (f.name || '').toLowerCase().includes(q)) groups[cat].push(f);
+        });
+
+        // أثناء البحث: إذا لا توجد نتائج في التبويب الحالي وتوجد في الآخر، تُعرض مباشرة
+        // (عند مسح البحث يرجع للتبويب الذي اختاره المستخدم)
+        const other = activeTab === 'media' ? 'apps' : 'media';
+        let view = activeTab;
+        if (q && groups[activeTab].length === 0 && groups[other].length > 0) view = other;
+
+        ['media', 'apps'].forEach(cat => {
+            const btn = document.getElementById('tab-' + cat);
+            btn.classList.toggle('active', cat === view);
+            btn.classList.toggle('has-results', !!q && groups[cat].length > 0);
+            document.getElementById('count-' + cat).innerText = q ? groups[cat].length : totals[cat];
+        });
+
+        const t = translations[currentLang];
+        let emptyHtml = '';
+
+        if (groups[view].length === 0) {
+            emptyHtml = q
+                ? `<div class="status-msg"><i class="fas fa-ghost"></i> ${t.noFiles}</div>`
+                : `<div class="status-msg"><i class="fas fa-box-open"></i> ${t.emptyTab}</div>`;
+        }
+
+        renderFiles(groups[view], emptyHtml);
+    }
+
+    function renderFiles(items, emptyHtml) {
+        const container = document.getElementById('files-list');
+        container.innerHTML = '';
+
+        if (items.length === 0) {
+            container.innerHTML = emptyHtml || `<div class="status-msg"><i class="fas fa-ghost"></i> ${translations[currentLang].noFiles}</div>`;
+            return;
+        }
+
+        items.forEach((item, index) => {
+            let directLink = (item.url || '').trim();
+            if (directLink.includes('dl=0')) {
+                directLink = directLink.replace('dl=0', 'dl=1');
+            } else if (!directLink.includes('dl=1')) {
+                directLink += directLink.includes('?') ? '&dl=1' : '?dl=1';
+            }
+
+            const visualData = getFileStyles(directLink);
+
+            const card = document.createElement('div');
+            card.className = `file-card animate__animated animate__fadeInUp`;
+            card.style.animationDelay = `${index * 0.05}s`;
+
+            card.innerHTML = `
+                <div class="file-details">
+                    <div class="file-icon-wrapper ${visualData.style}">
+                        <i class="${visualData.icon}"></i>
+                    </div>
+                    <span class="file-title">${escapeHtml(item.name)}</span>
+                </div>
+                <div class="actions-wrapper">
+                    <a href="${directLink}" class="btn-download" download>
+                        <i class="fas fa-arrow-down"></i> ${translations[currentLang].download}
+                    </a>
+                    <button class="btn-copy" onclick="copyToClipboard('${directLink}')" title="Copy link">
+                        <i class="fas fa-copy"></i>
+                    </button>
+                </div>
+            `;
+            container.appendChild(card);
+        });
+    }
+
+    function copyToClipboard(text) {
+        if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(text).then(() => showToast());
+        } else {
+            let textArea = document.createElement("textarea");
+            textArea.value = text;
+            textArea.style.position = "fixed"; 
+            document.body.appendChild(textArea);
+            textArea.focus();
+            textArea.select();
+            try {
+                document.execCommand('copy');
+                showToast();
+            } catch (err) {
+                alert('Fails / فشل النسخ');
+            }
+            document.body.removeChild(textArea);
+        }
+    }
+
+    function showToast() {
+        const toast = document.createElement('div');
+        toast.className = 'toast-notification animate__animated animate__bounceInUp';
+        toast.innerHTML = `<i class="fas fa-check-circle"></i> ${translations[currentLang].toastSuccess}`;
+        document.body.appendChild(toast);
+
+        setTimeout(() => {
+            toast.className = 'toast-notification animate__animated animate__bounceOutDown';
+            setTimeout(() => toast.remove(), 500);
+        }, 2500);
+    }
+
+    document.getElementById('search').addEventListener('input', (e) => {
+        searchTerm = e.target.value;
+        refresh();
+    });
+
+    startApp();
+</script>
+
+</body>
+</html>
