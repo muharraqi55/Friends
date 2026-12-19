@@ -880,6 +880,55 @@
             .btn-qr { width: 54px; height: 54px; }
             .btn-download { min-width: 0; padding-inline: 10px; }
         }
+
+        /* Category filters, based on files.json's category field. */
+        .category-tabs {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 8px;
+            margin: -16px 0 24px;
+        }
+        .category-btn {
+            min-width: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            padding: 12px 8px;
+            background: var(--search-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            border-radius: 14px;
+            cursor: pointer;
+            font: 700 .95rem 'Cairo', sans-serif;
+            text-align: center;
+            transition: background .2s, border-color .2s, box-shadow .2s;
+        }
+        .category-btn:hover, .category-btn:focus-visible {
+            border-color: var(--neon-cyan);
+        }
+        .category-btn[aria-pressed="true"] {
+            background: linear-gradient(45deg, var(--neon-purple), #5f27cd);
+            color: #fff;
+            border-color: var(--neon-purple);
+            box-shadow: 0 4px 14px rgba(108,92,231,.3);
+        }
+        .category-count {
+            min-width: 1.4em;
+            padding: 0 5px;
+            border-radius: 8px;
+            background: rgba(127,127,127,.16);
+            font-size: .8em;
+            font-variant-numeric: tabular-nums;
+        }
+        .category-btn[aria-pressed="true"] .category-count {
+            background: rgba(255,255,255,.2);
+        }
+        @media(max-width: 600px) {
+            .category-tabs { gap: 6px; margin-bottom: 18px; }
+            .category-btn { gap: 4px; padding: 10px 5px; }
+        }
     </style>
 <base target="_blank">
 </head>
@@ -954,6 +1003,25 @@
     <div class="search-box">
         <input type="text" id="search" placeholder="ابحث عن ملفك هنا...">
         <i class="fas fa-search"></i>
+    </div>
+
+
+    <div class="category-tabs" id="category-tabs" role="group" aria-label="تصنيف الملفات">
+        <button type="button" id="category-media" class="category-btn" aria-pressed="true">
+            <i class="fas fa-film" aria-hidden="true"></i>
+            <span id="category-media-label">ميديا</span>
+            <span id="category-media-count" class="category-count">0</span>
+        </button>
+        <button type="button" id="category-apps" class="category-btn" aria-pressed="false">
+            <i class="fas fa-laptop-code" aria-hidden="true"></i>
+            <span id="category-apps-label">البرامج</span>
+            <span id="category-apps-count" class="category-count">0</span>
+        </button>
+        <button type="button" id="category-all" class="category-btn" aria-pressed="false">
+            <i class="fas fa-layer-group" aria-hidden="true"></i>
+            <span id="category-all-label">الكل</span>
+            <span id="category-all-count" class="category-count">0</span>
+        </button>
     </div>
 
     <div id="files-list"></div>
@@ -2494,6 +2562,8 @@ module.exports = QRCode;
 
 <script>
     let filesCloud = [];
+    let activeCategory = "media";
+    const categoryKeys = ["media", "apps", "all"];
     let filesSignature = null;
     let isRefreshing = false;
     const QR_REFRESH_INTERVAL = 30000;
@@ -2509,7 +2579,9 @@ module.exports = QRCode;
             counterText: "إجمالي الملفات المتوفرة: ",
             loading: "جاري استدعاء مصفوفة البيانات...",
             error: "فشل الاتصال بملف البيانات JSON. تأكد من وجوده ورفعه على GitHub!",
-            noFiles: "لم نجد أي ملف بهذا الاسم!",
+            noFiles: "لم نجد أي ملف مطابق!",
+            categoryGroup: "تصنيف الملفات",
+            categories: { all: "الكل", media: "ميديا", apps: "البرامج" },
             download: "تحميل",
             copyLink: "نسخ رابط التحميل",
             qrTitle: "رمز QR — مرر أو اضغط للتكبير",
@@ -2536,7 +2608,9 @@ module.exports = QRCode;
             counterText: "Total available files: ",
             loading: "Fetching files cloud data...",
             error: "Failed to connect to JSON data. Make sure it is uploaded to GitHub!",
-            noFiles: "No files found with this name!",
+            noFiles: "No matching files found!",
+            categoryGroup: "File categories",
+            categories: { all: "All", media: "Media", apps: "Apps" },
             download: "Download",
             copyLink: "Copy download link",
             qrTitle: "QR code — hover or tap to enlarge",
@@ -2587,6 +2661,7 @@ module.exports = QRCode;
             translations[lang].subPhone + '<b dir="ltr" class="num">35367524</b>';
         // ==================================
 
+        updateCategoryTabs();
         document.getElementById('qr-dialog-hint').textContent = translations[lang].qrHint;
         document.getElementById('qr-close').setAttribute('aria-label', translations[lang].closeQr);
 
@@ -2804,10 +2879,48 @@ module.exports = QRCode;
         if (e.key === 'Escape') hideQrPreview();
     });
 
+    // Honor the exact JSON categories first; an APK can belong to either group.
+    function getFileCategory(file) {
+        const category = String(file.category ?? '').trim().toLowerCase();
+        if (['media', 'ميديا', 'وسائط'].includes(category)) return 'media';
+        if (['apps', 'app', 'programs', 'program', 'software', 'البرامج', 'برامج'].includes(category)) return 'apps';
+
+        // Backwards compatibility for older uncategorized JSON entries.
+        // Recognize media file extensions; other uncategorized entries default to apps.
+        const path = String(file.url).split(/[?#]/)[0].trim().toLowerCase();
+        return /\.(mp4|m4v|mkv|mov|avi|webm|mp3|m4a|wav|flac|aac|ogg|jpg|jpeg|png|webp|gif|heic|m3u|m3u8)$/i.test(path)
+            ? 'media' : 'apps';
+    }
+
+    function updateCategoryTabs() {
+        const labels = translations[currentLang].categories;
+        const result = { all: filesCloud.length, media: 0, apps: 0 };
+        filesCloud.forEach(file => { result[getFileCategory(file)]++; });
+        document.getElementById('category-tabs').setAttribute('aria-label', translations[currentLang].categoryGroup);
+        categoryKeys.forEach(key => {
+            document.getElementById('category-' + key + '-label').textContent = labels[key];
+            document.getElementById('category-' + key + '-count').textContent = result[key];
+            document.getElementById('category-' + key).setAttribute('aria-pressed', String(activeCategory === key));
+        });
+    }
+
     function renderFilteredFiles() {
         const val = document.getElementById('search').value.toLowerCase().trim();
-        renderFiles(filesCloud.filter(f => f.name.toLowerCase().includes(val)));
+        const items = filesCloud.filter(file =>
+            (activeCategory === 'all' || getFileCategory(file) === activeCategory) &&
+            file.name.toLowerCase().includes(val)
+        );
+        updateCategoryTabs();
+        renderFiles(items);
     }
+
+    categoryKeys.forEach(key => {
+        document.getElementById('category-' + key).addEventListener('click', () => {
+            activeCategory = key;
+            updateCategoryTabs();
+            if (filesSignature !== null) renderFilteredFiles();
+        });
+    });
 
     async function refreshFiles() {
         if (isRefreshing) return;
