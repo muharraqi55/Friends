@@ -1001,7 +1001,7 @@
     <!-- ============================================== -->
 
     <div class="search-box">
-        <input type="text" id="search" placeholder="ابحث عن ملفك هنا...">
+        <input type="text" id="search" placeholder="ابحث في جميع الأقسام...">
         <i class="fas fa-search"></i>
     </div>
 
@@ -2575,7 +2575,7 @@ module.exports = QRCode;
             title: "مكتبة الملفات المشتركة",
             subtitle: "انقر للتحميل المباشر أو انسخ رابط الملف فوراً",
             downloaderText: 'للتحميل من برنامج "Downloader" ادخل هذا الكود <span>9499350</span>',
-            searchPlaceholder: "ابحث عن ملفك هنا...",
+            searchPlaceholder: "ابحث في جميع الأقسام...",
             counterText: "إجمالي الملفات المتوفرة: ",
             loading: "جاري استدعاء مصفوفة البيانات...",
             error: "فشل الاتصال بملف البيانات JSON. تأكد من وجوده ورفعه على GitHub!",
@@ -2604,7 +2604,7 @@ module.exports = QRCode;
             title: "Shared Files Library",
             subtitle: "Click for direct download or copy file link instantly",
             downloaderText: 'To download from "Downloader" app enter this code <span>9499350</span>',
-            searchPlaceholder: "Search your file here...",
+            searchPlaceholder: "Search all categories...",
             counterText: "Total available files: ",
             loading: "Fetching files cloud data...",
             error: "Failed to connect to JSON data. Make sure it is uploaded to GitHub!",
@@ -2894,20 +2894,23 @@ module.exports = QRCode;
 
     function updateCategoryTabs() {
         const labels = translations[currentLang].categories;
+        const searching = document.getElementById('search').value.trim() !== '';
+        const displayedCategory = searching ? 'all' : activeCategory;
         const result = { all: filesCloud.length, media: 0, apps: 0 };
         filesCloud.forEach(file => { result[getFileCategory(file)]++; });
         document.getElementById('category-tabs').setAttribute('aria-label', translations[currentLang].categoryGroup);
         categoryKeys.forEach(key => {
             document.getElementById('category-' + key + '-label').textContent = labels[key];
             document.getElementById('category-' + key + '-count').textContent = result[key];
-            document.getElementById('category-' + key).setAttribute('aria-pressed', String(activeCategory === key));
+            document.getElementById('category-' + key).setAttribute('aria-pressed', String(displayedCategory === key));
         });
     }
 
     function renderFilteredFiles() {
         const val = document.getElementById('search').value.toLowerCase().trim();
+        // Searching always spans all categories; clearing restores the chosen tab.
         const items = filesCloud.filter(file =>
-            (activeCategory === 'all' || getFileCategory(file) === activeCategory) &&
+            (val !== '' || activeCategory === 'all' || getFileCategory(file) === activeCategory) &&
             file.name.toLowerCase().includes(val)
         );
         updateCategoryTabs();
@@ -2917,6 +2920,8 @@ module.exports = QRCode;
     categoryKeys.forEach(key => {
         document.getElementById('category-' + key).addEventListener('click', () => {
             activeCategory = key;
+            // Selecting a specific section exits global search.
+            if (key !== 'all') document.getElementById('search').value = '';
             updateCategoryTabs();
             if (filesSignature !== null) renderFilteredFiles();
         });
