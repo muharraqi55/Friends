@@ -1,0 +1,51 @@
+[
+  {
+    "name": "MovieBox for TV 001",
+    "category": "media",
+    "url": "https://www.dropbox.com/scl/fi/5czinqj70xr8a6v5j3rt5/MovieBoxTV.apk?rlkey=gzm5gech097hnz144r3tpp0xs&st=l2el664m&dl=1"
+  },
+  {
+    "name": "MovieBox for phone 002",
+    "category": "media",
+    "url": "https://www.dropbox.com/scl/fi/1xgw68svc00tb2237qzlr/MovieBox.apk?rlkey=q7nyau2vw3hhm6e7xi2d4uxoo&st=vm2o2qbr&dl=1"
+  },
+  {
+    "name": "HDPlay 003",
+    "category": "media",
+    "url": "https://www.dropbox.com/scl/fi/gf2jmea33ap2dqy0d8ug5/HDPlay.apk?rlkey=9y45957kyh7eh6s7g1ykdg6ik&st=1z7d6uny&dl=1"
+  },
+  {
+    "name": "LEGEND OTT 004",
+    "category": "media",
+    "url": "https://www.dropbox.com/scl/fi/xgc3x4wdfddlftccj3bhi/LEGEND-OTT.apk?rlkey=olsl8gfp8yljzluu0ltxg8roy&st=75rirf52&dl=1"
+  },
+  {
+    "name": "Eliaa pro 005",
+    "category": "media",
+    "url": "https://www.dropbox.com/scl/fi/1c421gqc0zgera61nxc98/Eliaa-Pro_3.3_APKPure-1.apk?rlkey=r8mdwv7gggevnw6l8svu09k7d&st=htpwte27&dl=1"
+  },
+  {
+    "name": "TV Receiver 006",
+    "category": "apps",
+    "folder": "التحكم بالتلفزيون",
+    "folder_en": "TV Remote",
+    "url": "https://www.dropbox.com/scl/fi/kp6tbhnpj1tk1qjxo3l29/TV-Receiver-v3.17.apk?rlkey=2zr1j742jni45yjqqfjahigg7&st=eur9xxc7&dl=1"
+  },
+  {
+    "name": "Remote TV phone 007",
+    "category": "apps",
+    "folder": "التحكم بالتلفزيون",
+    "folder_en": "TV Remote",
+    "url": "https://www.dropbox.com/scl/fi/c48wgnir6rtp9iokmwq1j/TV-Remote-v3.16.apk?rlkey=23yvwe0u1p8mnogic9w6m10w0&st=b72ciwc1&dl=1"
+  },
+  {
+    "name": "Apps Clones 008",
+    "category": "apps",
+    "url": "https://www.dropbox.com/scl/fi/6qm49qld33bozd92pis2w/Muharraqi-App-Cloner-v1.3-beta.apk?rlkey=fqs4v1ulf89mx7pxnzpyo4jm9&st=ycuc948w&dl=1"
+  },
+  {
+    "name": "Find my Device by Alexa 009",
+    "category": "apps",
+    "url": "https://www.dropbox.com/scl/fi/rc80hyck52xh7f27gj2vr/Muharraqi-Ring-v2.0.3.apk?rlkey=95zj7fbhuvbr8rzrji0o8gby0&st=z8kf6t2e&dl=1"
+  }
+]
