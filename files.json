@@ -37,14 +37,27 @@
     "folder": "التحكم بالتلفزيون",
     "folder_en": "TV Remote",
     "url": "https://www.dropbox.com/scl/fi/c48wgnir6rtp9iokmwq1j/TV-Remote-v3.16.apk?rlkey=23yvwe0u1p8mnogic9w6m10w0&st=b72ciwc1&dl=1"
+  },{
+    "name": "Atfali-parent 008",
+    "category": "apps",
+    "folder": "اطفالي",
+    "folder_en": "TV Remote",
+    "url": "https://www.dropbox.com/scl/fi/30vryjfkcrxhrpladbhx6/Atfali-parent-0.36.apk?rlkey=vvs9h2m0i8bglciaplnjwyh80&st=cr4l4lv5&dl=1"
   },
   {
-    "name": "Apps Clones 008",
+    "name": "Atfali-child 009",
+    "category": "apps",
+    "folder": "اطفالي",
+    "folder_en": "TV Remote",
+    "url": "https://www.dropbox.com/scl/fi/mzvvig60o06af0h4mxoyt/Atfali-child-0.36.apk?rlkey=s6aotkle7umqy8y6g56mxl4ye&st=1k9jikne&dl=1"
+  },
+  {
+    "name": "Apps Clones 010",
     "category": "apps",
     "url": "https://www.dropbox.com/scl/fi/zv1pvk6e0xb6mn1rtuqy1/Muharraqi-App-Cloner-v3.1-direct-beta.apk?rlkey=3g4ur4hxmvsayk57dso9yeqbp&st=kntugbcv&dl=1"
   },
   {
-    "name": "Find my Device by Alexa 009",
+    "name": "Find my Device by Alexa 011",
     "category": "apps",
     "url": "https://www.dropbox.com/scl/fi/rc80hyck52xh7f27gj2vr/Muharraqi-Ring-v2.0.3.apk?rlkey=95zj7fbhuvbr8rzrji0o8gby0&st=z8kf6t2e&dl=1"
   }
