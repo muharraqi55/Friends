@@ -930,48 +930,109 @@
             .category-btn { gap: 4px; padding: 10px 5px; }
         }
 
-        /* Expandable file folders; keep download cards unchanged. */
+
+        /* Folder ownership: colored frames, tinted contents and explicit path labels. */
         .file-folder {
+            --folder-rgb: 45, 212, 191;
+            --folder-light-rgb: 13, 118, 110;
+            --folder-ink: rgb(var(--folder-rgb));
+            --folder-edge: rgba(var(--folder-rgb), .68);
+            --folder-panel: linear-gradient(rgba(var(--folder-rgb), .11), rgba(var(--folder-rgb), .11)), #131722;
+            --folder-header: linear-gradient(rgba(var(--folder-rgb), .23), rgba(var(--folder-rgb), .23)), #161b28;
+            --folder-tile: linear-gradient(rgba(var(--folder-rgb), .075), rgba(var(--folder-rgb), .075)), #202532;
+            --folder-tile-hover: linear-gradient(rgba(var(--folder-rgb), .16), rgba(var(--folder-rgb), .16)), #202532;
+            --folder-item-edge: rgba(var(--folder-rgb), .30);
+            --folder-badge: rgba(var(--folder-rgb), .12);
             min-width: 0;
-            background: var(--card-item-bg);
-            border: 1px solid var(--border-color);
+            border: 2px solid var(--folder-edge);
+            border-inline-start-width: 5px;
             border-radius: 20px;
+            background: var(--folder-panel);
+            box-shadow: 0 6px 18px rgba(0,0,0,.15);
+        }
+        .file-folder[data-folder-color="blue"]   { --folder-rgb: 96, 165, 250; --folder-light-rgb: 29, 78, 216; }
+        .file-folder[data-folder-color="amber"]  { --folder-rgb: 251, 191, 36; --folder-light-rgb: 146, 64, 14; }
+        .file-folder[data-folder-color="violet"] { --folder-rgb: 167, 139, 250; --folder-light-rgb: 109, 40, 217; }
+        .file-folder[data-folder-color="rose"]   { --folder-rgb: 251, 113, 133; --folder-light-rgb: 190, 18, 60; }
+        .file-folder[data-folder-color="green"]  { --folder-rgb: 74, 222, 128; --folder-light-rgb: 21, 128, 61; }
+        .file-folder[data-folder-color="orange"] { --folder-rgb: 251, 146, 60; --folder-light-rgb: 154, 52, 18; }
+        .file-folder[data-folder-color="cyan"]   { --folder-rgb: 34, 211, 238; --folder-light-rgb: 14, 116, 144; }
+        [data-theme="light"] .file-folder {
+            --folder-ink: rgb(var(--folder-light-rgb));
+            --folder-edge: rgba(var(--folder-light-rgb), .63);
+            --folder-panel: linear-gradient(rgba(var(--folder-rgb), .17), rgba(var(--folder-rgb), .17)), #ffffff;
+            --folder-header: linear-gradient(rgba(var(--folder-rgb), .34), rgba(var(--folder-rgb), .34)), #ffffff;
+            --folder-tile: linear-gradient(rgba(var(--folder-rgb), .075), rgba(var(--folder-rgb), .075)), #ffffff;
+            --folder-tile-hover: linear-gradient(rgba(var(--folder-rgb), .18), rgba(var(--folder-rgb), .18)), #ffffff;
+            --folder-item-edge: rgba(var(--folder-light-rgb), .24);
+            --folder-badge: rgba(var(--folder-light-rgb), .09);
+            box-shadow: 0 6px 18px rgba(30,41,59,.09);
         }
         .folder-summary {
             display: flex; align-items: center; gap: 12px;
             padding: 18px 22px; cursor: pointer; list-style: none;
-            color: var(--text-main); border-radius: 20px;
+            color: var(--text-main); border-radius: 15px;
+            background: var(--folder-header);
             user-select: none; box-sizing: border-box;
         }
         .folder-summary::-webkit-details-marker { display: none; }
         .folder-summary::marker { content: ''; }
-        .folder-summary:hover { background: var(--card-item-hover); }
+        .folder-summary:hover { filter: brightness(1.05); }
         .folder-summary:focus-visible {
-            outline: 2px solid var(--neon-cyan); outline-offset: 2px;
+            outline: 2px solid var(--folder-ink); outline-offset: 2px;
         }
-        .folder-symbol { font-size: 1.55rem; color: #eab308; flex: 0 0 auto; }
-        .folder-title { min-width: 0; flex: 1; overflow-wrap: anywhere; font-weight: 700; }
+        .file-folder[open] > .folder-summary {
+            border-end-start-radius: 0; border-end-end-radius: 0;
+            border-bottom: 1px solid var(--folder-edge);
+        }
+        .folder-symbol { font-size: 1.55rem; color: var(--folder-ink); flex: 0 0 auto; }
+        .folder-title { min-width: 0; flex: 1; overflow-wrap: anywhere; font-weight: 900; }
         .folder-count {
-            flex: 0 0 auto; color: var(--text-sub); font-size: .85rem;
-            font-variant-numeric: tabular-nums; padding: 4px 10px;
-            border: 1px solid var(--border-color); border-radius: 10px;
+            flex: 0 0 auto; color: var(--folder-ink); font-size: .85rem;
+            font-weight: 700; font-variant-numeric: tabular-nums;
+            padding: 4px 10px; background: var(--folder-badge);
+            border: 1px solid var(--folder-item-edge); border-radius: 10px;
         }
-        .folder-chevron {
-            color: var(--text-sub); font-size: .9rem; flex: 0 0 auto;
-            transition: transform .2s;
-        }
+        .folder-chevron { color: var(--folder-ink); font-size: .9rem; flex: 0 0 auto; transition: transform .2s; }
         .file-folder[open] > .folder-summary .folder-chevron { transform: rotate(180deg); }
         .file-folder-body {
-            display: grid; gap: 12px; padding: 0 12px 12px; min-width: 0;
+            display: grid; gap: 12px; padding: 14px 14px 16px; min-width: 0;
         }
-        .file-folder-body > .file-card { min-width: 0; }
+        .file-folder:not([open]) > .file-folder-body { display: none; }
+        .file-folder .file-folder-body > .file-card {
+            min-width: 0; border-radius: 14px;
+            background: var(--folder-tile);
+            border-color: var(--folder-item-edge);
+            box-shadow: 0 2px 7px rgba(0,0,0,.07);
+        }
+        .file-folder .file-folder-body > .file-card:hover {
+            background: var(--folder-tile-hover);
+            border-color: var(--folder-edge);
+            box-shadow: 0 3px 12px rgba(0,0,0,.12);
+            transform: translateY(-1px);
+        }
+        .file-folder .file-folder-body > .file-card::before,
+        .file-folder .file-folder-body > .file-card:hover::before {
+            background: var(--folder-ink); width: 4px;
+            box-shadow: none;
+        }
+        .file-folder .file-folder-body > .file-card .file-icon-wrapper { color: var(--folder-ink); }
+        .file-name-block { min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+        .file-folder-membership {
+            color: var(--folder-ink);
+            font-size: .78rem; font-weight: 700; line-height: 1.45;
+            overflow-wrap: anywhere;
+        }
+        .file-folder-membership[hidden] { display: none; }
         @media (max-width: 600px) {
-            .folder-summary { padding: 14px 12px; gap: 8px; }
+            .file-folder { border-inline-start-width: 4px; border-radius: 16px; }
+            .folder-summary { padding: 14px 10px; gap: 8px; }
             .folder-symbol { font-size: 1.3rem; }
             .folder-count { padding: 3px 6px; }
-            .file-folder-body { padding: 0 5px 7px; gap: 8px; }
+            .file-folder-body { padding: 9px 7px 10px; gap: 8px; }
             .file-folder-body > .file-card { padding: 12px 9px; }
             .file-folder-body .actions-wrapper { flex-wrap: wrap; justify-content: center; }
+            .file-folder-membership { text-align: center; }
         }
     </style>
 <base target="_blank">
@@ -2627,6 +2688,7 @@ module.exports = QRCode;
             noFiles: "لم نجد أي ملف مطابق!",
             categoryGroup: "تصنيف الملفات",
             folderCount: n => n === 1 ? "ملف واحد" : n + " ملف",
+            insideFolder: "داخل مجلد: ",
             categories: { all: "الكل", media: "ميديا", apps: "البرامج" },
             download: "تحميل",
             copyLink: "نسخ رابط التحميل",
@@ -2657,6 +2719,7 @@ module.exports = QRCode;
             noFiles: "No matching files found!",
             categoryGroup: "File categories",
             folderCount: n => n === 1 ? "1 file" : n + " files",
+            insideFolder: "Inside folder: ",
             categories: { all: "All", media: "Media", apps: "Apps" },
             download: "Download",
             copyLink: "Copy download link",
@@ -3036,6 +3099,39 @@ module.exports = QRCode;
         });
     }
 
+    // Assign colors using the full data set, never the current filtered results.
+    // Sorted stable folder keys preserve color across language, search and tabs.
+    const FOLDER_PALETTE = Object.freeze(['teal', 'blue', 'amber', 'violet', 'rose', 'green', 'orange', 'cyan']);
+
+    function folderColorIndex(key) {
+        let hash = 2166136261;
+        for (let i = 0; i < key.length; i++) {
+            hash = Math.imul(hash ^ key.charCodeAt(i), 16777619);
+        }
+        return (hash >>> 0) % FOLDER_PALETTE.length;
+    }
+
+    function buildFolderColors(files) {
+        const keys = new Set();
+        files.forEach(file => {
+            const path = getFolderPath(file);
+            const category = getFileCategory(file);
+            path.forEach((_, i) => keys.add(JSON.stringify([category, ...path.slice(0, i + 1)])));
+        });
+        const colors = new Map();
+        const used = new Set();
+        Array.from(keys).sort().forEach(key => {
+            const preferred = folderColorIndex(key);
+            let index = preferred;
+            if (used.size < FOLDER_PALETTE.length) {
+                while (used.has(index)) index = (index + 1) % FOLDER_PALETTE.length;
+            }
+            used.add(index);
+            colors.set(key, FOLDER_PALETTE[index]);
+        });
+        return colors;
+    }
+
     function makeFolderNode() {
         return { entries: [], groups: new Map(), count: 0 };
     }
@@ -3077,6 +3173,7 @@ module.exports = QRCode;
         }
 
         const tree = buildFolderTree(items);
+        const folderColors = buildFolderColors(filesCloud);
         let index = 0;
         function renderEntries(entries, parent) {
             entries.forEach(entry => {
@@ -3088,6 +3185,7 @@ module.exports = QRCode;
 
                 const details = document.createElement('details');
                 details.className = 'file-folder';
+                details.setAttribute('data-folder-color', folderColors.get(entry.key) || FOLDER_PALETTE[folderColorIndex(entry.key)]);
                 details.open = searching || openFolderKeys.has(entry.key);
                 const summary = document.createElement('summary');
                 summary.className = 'folder-summary';
@@ -3148,7 +3246,10 @@ module.exports = QRCode;
                 <div class="file-icon-wrapper ${visualData.style}">
                     <i class="${visualData.icon}"></i>
                 </div>
-                <span class="file-title"></span>
+                <div class="file-name-block">
+                    <span class="file-title"></span>
+                    <span class="file-folder-membership" hidden></span>
+                </div>
             </div>
             <div class="actions-wrapper">
                 <a class="btn-download" download rel="noopener">
@@ -3163,6 +3264,14 @@ module.exports = QRCode;
             </div>
         `;
         card.querySelector('.file-title').textContent = item.name;
+        const path = getFolderPath(item);
+        if (path.length) {
+            const translated = folderPathFrom(item.folder_en);
+            const displayPath = currentLang === 'en' && translated.length === path.length ? translated : path;
+            const membership = card.querySelector('.file-folder-membership');
+            membership.textContent = t.insideFolder + displayPath.join(' / ');
+            membership.hidden = false;
+        }
         card.querySelector('.btn-download').href = directLink;
         card.querySelector('.btn-copy').addEventListener('click', () => copyToClipboard(directLink));
 
